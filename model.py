@@ -491,8 +491,16 @@ def assemble_decoder_layer(y, encoder_output, layer_params, num_heads, src_mask,
     return decoder_layer_feed_forward_sublayer(cross_output, w1, b1, w2, b2, ffn_gamma, ffn_beta)
     pass
 
-# Step 47 - stack_decoder_layers (not yet solved)
-# TODO: implement
+# Step 47 - stack_decoder_layers
+def stack_decoder_layers(y, encoder_output, decoder_layer_params_list, num_heads, src_mask, tgt_mask):
+    # TODO: sequentially apply each decoder layer to the running target hidden state.
+    if len(decoder_layer_params_list)==0:
+        return y
+    layer_output=y
+    for layer_params in decoder_layer_params_list:
+        layer_output=assemble_decoder_layer(layer_output, encoder_output, layer_params, num_heads, src_mask ,tgt_mask)
+    return layer_output
+    pass
 
 # Step 48 - apply_final_output_projection (not yet solved)
 # TODO: implement
