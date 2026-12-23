@@ -700,8 +700,13 @@ def shift_targets_right_with_start_token(target_ids, start_token_id):
     return shifted_target_ids
     pass
 
-# Step 57 - compute_noam_learning_rate (not yet solved)
-# TODO: implement
+# Step 57 - compute_noam_learning_rate
+def compute_noam_learning_rate(step, d_model, warmup_steps):
+    # TODO: return the Noam warmup learning rate for the given step.
+    return d_model**(-1/2)*min(step**(-1/2), step*warmup_steps**(-3/2))
+
+
+    pass
 
 # Step 58 - build_uniform_smoothing_distribution (not yet solved)
 # TODO: implement
