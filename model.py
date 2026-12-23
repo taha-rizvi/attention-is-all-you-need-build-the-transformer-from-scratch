@@ -690,8 +690,15 @@ def collect_model_parameters_into_list(encoder_layer_params, decoder_layer_param
 
     return params
 
-# Step 56 - shift_targets_right_with_start_token (not yet solved)
-# TODO: implement
+# Step 56 - shift_targets_right_with_start_token
+def shift_targets_right_with_start_token(target_ids, start_token_id):
+    # TODO: prepend start_token_id and drop the last column so output shape matches target_ids
+
+    shifted_target_ids = target_ids.new_full(target_ids.shape, start_token_id)
+    if target_ids.size(1) > 1:
+        shifted_target_ids[:,1:]=target_ids[:,:-1]
+    return shifted_target_ids
+    pass
 
 # Step 57 - compute_noam_learning_rate (not yet solved)
 # TODO: implement
