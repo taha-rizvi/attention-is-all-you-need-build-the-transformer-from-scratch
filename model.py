@@ -526,8 +526,30 @@ def apply_log_softmax_over_vocab(logits):
     return torch.log_softmax(logits, dim = -1)
     pass
 
-# Step 51 - run_transformer_forward (not yet solved)
-# TODO: implement
+# Step 51 - run_transformer_forward
+def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
+    # model_params keys: src_embedding, tgt_embedding, encoder_layers, decoder_layers, output_projection
+    # TODO: embed src with src_embedding and tgt with tgt_embedding, add PE, build masks,
+    #       run encoder/decoder, project to log probs.
+    src_embedding, tgt_embedding, encoder_layers, decoder_layers, output_projection = model_params['src_embedding'], model_params['tgt_embedding'], model_params['encoder_layers'], model_params['decoder_layers'], model_params['output_projection']
+    vocab_size, d_model = src_embedding.shape
+    src_len = src_ids.shape[1]
+    tgt_len = tgt_ids.shape[1]
+    max_len=max(src_len, tgt_len)
+    scaled_src_embeddings = scale_embeddings_by_sqrt_d_model(src_embedding[src_ids], d_model)
+    scaled_tgt_embeddings = scale_embeddings_by_sqrt_d_model(tgt_embedding[tgt_ids], d_model)
+    pe = build_sinusoidal_positional_encoding(max_len, d_model)
+    scaled_pe_src_embeddings = add_positional_encoding_to_embeddings(scaled_src_embeddings, pe)
+    scaled_pe_tgt_embeddings = add_positional_encoding_to_embeddings(scaled_tgt_embeddings, pe)
+    src_padding_mask = build_padding_mask(src_ids, pad_id)
+    tgt_padding_mask = build_padding_mask(tgt_ids, pad_id)
+    tgt_causal_mask = build_causal_mask(tgt_len)
+    combined_tgt_mask = combine_padding_and_causal_masks(tgt_padding_mask, tgt_causal_mask)
+    encoder_output = stack_encoder_layers(scaled_pe_src_embeddings, encoder_layers, num_heads, src_padding_mask)
+    decoder_output = stack_decoder_layers(scaled_pe_tgt_embeddings, encoder_output, decoder_layers, num_heads, src_padding_mask, combined_tgt_mask)
+    logits = apply_final_output_projection(decoder_output, output_projection)
+    return apply_log_softmax_over_vocab(logits)
+    pass
 
 # Step 52 - init_encoder_layer_parameters (not yet solved)
 # TODO: implement
