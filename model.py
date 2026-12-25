@@ -879,8 +879,29 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     return average_loss_over_non_pad_tokens(loss, tgt_batch, pad_id)
     pass
 
-# Step 72 - run_training_step_with_backprop (not yet solved)
-# TODO: implement
+# Step 72 - run_training_step_with_backprop
+import torch
+
+def run_training_step_with_backprop(src_batch, tgt_batch, parameter_list, model_params, optimizer_state, step_number, config):
+    """Run one training iteration: zero grads, forward, backward, Noam LR, Adam step.
+
+    Returns the scalar loss value for the step as a Python float.
+    """
+    # TODO: zero grads, compute loss, backward, look up Noam LR, apply Adam step
+    warmup_steps, d_model =  config['warmup_steps'], config['d_model']
+    lr = compute_noam_learning_rate(step_number, d_model, warmup_steps)
+    if 'beta1' and 'beta2' and 'epsilon' in config.keys():
+
+        beta1, beta2, epsilon = config['beta1'], config['beta2'], config['epsilon']
+        optimizer_state = apply_adam_step_to_all_parameters(parameter_list, optimizer_state, lr, beta1, beta2 ,epsilon)
+    else:
+    
+        optimizer_state = apply_adam_step_to_all_parameters(parameter_list, optimizer_state, lr)
+    zero_all_parameter_gradients(parameter_list)
+    loss = compute_batch_training_loss(src_batch, tgt_batch, model_params, config)
+    loss.backward()
+    return loss.item()
+    pass
 
 # Step 73 - run_training_loop_for_steps (not yet solved)
 # TODO: implement
