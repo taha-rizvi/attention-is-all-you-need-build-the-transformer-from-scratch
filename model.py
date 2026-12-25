@@ -102,16 +102,10 @@ def compute_positional_div_term(d_model):
 
 # Step 9 - build_position_index_column
 import torch
-import numpy as np
+
 def build_position_index_column(max_len):
     """Return a (max_len, 1) float tensor of [0, 1, ..., max_len-1]."""
-    # TODO: build a column vector of position indices from 0 to max_len-1
-    lst=[]
-    for i in range(max_len):
-        lst.append([i])
-    nd_arr=np.array(lst,dtype=np.float32)
-    return torch.tensor(nd_arr)
-    pass
+    return torch.arange(max_len, dtype=torch.float32).unsqueeze(1)
 
 # Step 10 - fill_even_indices_with_sin
 import torch
