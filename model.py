@@ -92,17 +92,13 @@ def scale_embeddings_by_sqrt_d_model(embeddings, d_model):
     return embeddings * math.sqrt(d_model)
 
 # Step 8 - compute_positional_div_term
+import math
 import torch
-import numpy as np
+
 def compute_positional_div_term(d_model):
-    # TODO: return a 1D FloatTensor of length d_model // 2 holding the sinusoidal frequency divisors
-    pos_div_term=[]
-    for i in range(d_model//2):
-       
-        pos_div_term.append((np.exp(2*i*(-np.log(10000)/d_model))).astype(np.float32))
-    pos_div_term=torch.tensor(pos_div_term)
-    return pos_div_term
-    pass
+    # Return a 1D FloatTensor of length d_model // 2 holding the sinusoidal frequency divisors
+    even_indices = torch.arange(0, d_model, 2, dtype=torch.float32)
+    return torch.exp(even_indices * (-math.log(10000.0) / d_model))
 
 # Step 9 - build_position_index_column
 import torch
