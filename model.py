@@ -870,15 +870,13 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     """
     # TODO: shift targets right, run the forward pass, build smoothed targets, and average the KL loss over non-pad tokens.
     pad_id, start_id, vocab_size, smoothing, num_heads = config['pad_id'], config['start_id'], config['vocab_size'], config['smoothing'], config['num_heads']
-    epsilon = 1e-5
     shifted_tgt_batch = shift_targets_right_with_start_token(tgt_batch, start_id)
     log_probs = run_transformer_forward(src_batch, shifted_tgt_batch, model_params, num_heads, pad_id)
-    
-    smoothed_distribution = build_uniform_smoothing_distribution(log_probs.shape, vocab_size, epsilon)
-    smoothed_distribution = set_confidence_on_gold_tokens(smoothed_distribution, tgt_batch, 1-epsilon)
+    smoothed_distribution = build_uniform_smoothing_distribution(log_probs.shape, vocab_size, smoothing)
+    smoothed_distribution = set_confidence_on_gold_tokens(smoothed_distribution, tgt_batch, 1-smoothing)
     smoothed_distribution = zero_pad_column_and_pad_token_rows(smoothed_distribution, tgt_batch, pad_id)
     loss = compute_label_smoothed_kl_loss(log_probs, smoothed_distribution)
-    return (average_loss_over_non_pad_tokens(loss, tgt_batch, pad_id)).requires_grad(True)
+    return average_loss_over_non_pad_tokens(loss, tgt_batch, pad_id)
     pass
 
 # Step 72 - run_training_step_with_backprop (not yet solved)
