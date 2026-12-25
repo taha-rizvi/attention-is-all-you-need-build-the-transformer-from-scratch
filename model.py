@@ -915,8 +915,19 @@ def run_training_loop_for_steps(batches, parameter_list, model_params, optimizer
     return losses
     pass
 
-# Step 74 - pick_next_token_by_argmax (not yet solved)
-# TODO: implement
+# Step 74 - pick_next_token_by_argmax
+import torch
+
+def pick_next_token_by_argmax(final_step_logits):
+    """Greedy: return argmax token id per batch row.
+
+    final_step_logits: FloatTensor of shape (batch, vocab_size)
+    returns: LongTensor of shape (batch,)
+    """
+    # TODO: pick the next greedy token id by taking the argmax over the vocab axis
+    highest_scoring_ids = final_step_logits.argmax(dim=-1)
+    return highest_scoring_ids
+    pass
 
 # Step 75 - compute_length_penalty (not yet solved)
 # TODO: implement
